@@ -117,7 +117,7 @@ function viewTin() {
         ${select('nhom', 'Nhóm', n.nhom || 'tb', NHOM)}
         ${field('nhan', 'Nhãn trên thẻ', n.nhan || NHAN[n.nhom || 'tb'], { max: 40 })}
         ${field('ngay', 'Ngày đăng', fromVNDate(n.ngay) || today(), { type: 'date' })}
-        ${field('han', 'Hạn chót (nếu có)', (n.han || '').slice(0, 16), { type: 'datetime-local', hint: 'Chỉ bài có hạn chót mới có nhãn: còn hạn hiện "Đang mở", quá hạn tự chuyển "Đã kết thúc". Để trống = không gắn nhãn.' })}
+        ${field('han', 'Hạn chót (nếu có)', (n.han || '').slice(0, 16), { type: 'datetime-local', hint: 'Để trống thì hệ thống tự đọc hạn chót từ tiêu đề và tóm tắt (vd: "hạn chót 17g00 ngày 30/10/2026", "từ 01/11 đến hết 15/11/2026"). Chỉ điền khi muốn ghi đè. Bài có hạn chót hiện "Đang mở", quá hạn tự chuyển "Đã kết thúc"; không có hạn chót thì không gắn nhãn.' })}
         ${field('link', 'Link bài trên fanpage', n.link, { type: 'url', ph: 'https://www.facebook.com/...', wide: 1 })}
         ${imgField('anh', 'Ảnh bài', n.anh, 'tin')}
       </div>
@@ -126,7 +126,7 @@ function viewTin() {
   }
   const rows = data.banTin.map((n, i) => `<li class="adm-row">
     <div class="adm-thumb">${n.anh ? `<img src="${esc(G().imgUrl(n.anh))}" alt="" loading="lazy">` : ''}</div>
-    <div class="adm-rtext"><strong>${esc(n.tieuDe)}</strong><small>${esc(n.ngay)} · ${esc(NHOM[n.nhom] || '')}${n.han ? (Date.now() > new Date(n.han).getTime() ? ' · Đã kết thúc' : ' · Đang mở') : ''}</small></div>
+    <div class="adm-rtext"><strong>${esc(n.tieuDe)}</strong><small>${esc(n.ngay)} · ${esc(NHOM[n.nhom] || '')}${(() => { const h = window.hanBai ? window.hanBai(n) : (n.han ? new Date(n.han).getTime() : null); return h == null ? '' : (Date.now() > h ? ' · Đã kết thúc' : ' · Đang mở'); })()}</small></div>
     <div class="adm-rbtn">
       <button type="button" class="adm-ico" data-act="up" data-i="${i}" aria-label="Đưa lên" ${i ? '' : 'disabled'}>↑</button>
       <button type="button" class="adm-ico" data-act="down" data-i="${i}" aria-label="Đưa xuống" ${i < data.banTin.length - 1 ? '' : 'disabled'}>↓</button>
