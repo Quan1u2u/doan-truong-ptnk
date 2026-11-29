@@ -198,7 +198,6 @@ function validate(d) {
     if (!tieu) throw bad(`${f}: thiếu tiêu đề`);
     out.banTin.push({
       id: bid, nhom, nhan: str(n.nhan, 40, f + " nhãn"), ngay: str(n.ngay, 40, f + " ngày"),
-      trangThai: han ? "open" : "none", // nhãn chỉ có khi bài có hạn chót; quá hạn thì giao diện tự hiện "Đã kết thúc"
       ...(han ? { han } : {}),
       tieuDe: tieu, moTa: str(n.moTa, 600, f + " mô tả"), anh: img(n.anh, f + " ảnh"), link: url(n.link, f + " link"),
     });
