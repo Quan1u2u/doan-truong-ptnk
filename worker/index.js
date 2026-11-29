@@ -64,24 +64,14 @@ async function kvGet(env, k) {
 const kvSet = (env, k, v) =>
   env.DB.prepare("INSERT INTO kv(k, v) VALUES(?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(k, v).run();
 
-// Nhãn trạng thái bài (open | done | none). Dữ liệu cũ (chưa có nhanTT) gán "done" cho mọi bài không mở,
-// nên chuyển các bài "done" không có hạn chót sang "none" (không gắn nhãn) đúng một lần.
-function migrateNhanTT(raw) {
-  let d;
-  try { d = JSON.parse(raw); } catch { return raw; }
-  if (!isObj(d) || d.nhanTT === 2 || !Array.isArray(d.banTin)) return raw;
-  d.banTin = d.banTin.map(n => (isObj(n) && n.trangThai !== "open" && !(n.trangThai === "done" && n.han) ? { ...n, trangThai: "none" } : n));
-  d.nhanTT = 2;
-  return JSON.stringify(d);
-}
 async function getContentText(env) {
   let v = await kvGet(env, "noi-dung");
   if (v === null) {
-    v = migrateNhanTT(JSON.stringify(SEED));
+    v = JSON.stringify(SEED);
     await env.DB.prepare("INSERT OR IGNORE INTO kv(k, v) VALUES('noi-dung', ?)").bind(v).run();
     v = (await kvGet(env, "noi-dung")) ?? v;
   }
-  return migrateNhanTT(v);
+  return v;
 }
 async function getAuth(env) {
   const v = await kvGet(env, "auth");
@@ -208,7 +198,7 @@ function validate(d) {
     if (!tieu) throw bad(`${f}: thiếu tiêu đề`);
     out.banTin.push({
       id: bid, nhom, nhan: str(n.nhan, 40, f + " nhãn"), ngay: str(n.ngay, 40, f + " ngày"),
-      trangThai: n.trangThai === "open" ? "open" : n.trangThai === "done" ? "done" : "none",
+      trangThai: han ? "open" : "none", // nhãn chỉ có khi bài có hạn chót; quá hạn thì giao diện tự hiện "Đã kết thúc"
       ...(han ? { han } : {}),
       tieuDe: tieu, moTa: str(n.moTa, 600, f + " mô tả"), anh: img(n.anh, f + " ảnh"), link: url(n.link, f + " link"),
     });
@@ -224,7 +214,6 @@ function validate(d) {
       link: url(c.link, f + " link"), anh: img(c.anh, f + " ảnh") });
   });
   out.merch = validateMerch(d.merch === undefined || d.merch === null ? {} : d.merch);
-  out.nhanTT = 2;
   return out;
 }
 

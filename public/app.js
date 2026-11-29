@@ -99,7 +99,8 @@ const card = n => `
           </div>
         </a>
       </article>`;
-const getNews = () => (D.banTin || []).map(n => ({ ...n, trangThai: n.trangThai === 'open' && n.han && Date.now() > new Date(n.han).getTime() ? 'done' : n.trangThai }));
+// Chỉ bài có hạn chót mới có nhãn: còn hạn = Đang mở, quá hạn = Đã kết thúc; không có hạn chót = không gắn nhãn.
+const getNews = () => (D.banTin || []).map(n => ({ ...n, trangThai: n.han ? (Date.now() > new Date(n.han).getTime() ? 'done' : 'open') : 'none' }));
 function renderNews() {
   if (!list) return;
   const news = getNews();
