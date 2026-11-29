@@ -103,26 +103,28 @@ const card = n => `
 // Nhận các cách viết: "hạn chót 17g00 ngày 30/10/2026", "hạn đăng ký 01/09", "từ 01/11 đến hết 15/11/2026", "từ 24/8 đến 23g59 ngày 12/9/2026".
 // Ngày sự kiện đơn lẻ (vd "Ngày 25/10/2026 tại Hội trường") không phải hạn chót nên không gắn nhãn. Không ghi giờ thì tính đến hết 23g59.
 const HAN_RE = [
-  /h[ạa]n[^.\d]{0,25}?(?:(\d{1,2})\s*g\s*(\d{2})?\s+)?(?:ng[àa]y\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/i,
-  /t[ừu]\s+[\d\/]{1,10}\s+[đd][ếe]n\s+(?:h[ếe]t\s+)?(?:(\d{1,2})\s*g\s*(\d{2})?\s+)?(?:ng[àa]y\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/i,
+  /h[ạa]n[^.\d]{0,45}?(?:(\d{1,2})\s*g\s*(\d{2})?\s+)?(?:ng[àa]y\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/gi,
+  /t[ừu]\s+(?:ng[àa]y\s+)?[\d\/]{1,10}\s+[đd][ếe]n\s+(?:h[ếe]t\s+)?(?:(\d{1,2})\s*g\s*(\d{2})?\s+)?(?:ng[àa]y\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/gi,
 ];
+// Bài có nhiều mốc (vd Báo tường đến 18/11, Video hạn 17/11) thì lấy mốc muộn nhất làm ngày kết thúc.
 function hanBai(n) {
   if (n.han) { const t = new Date(n.han).getTime(); return Number.isNaN(t) ? null : t; }
   const text = `${n.tieuDe || ''}. ${n.moTa || ''}`;
   const dang = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(n.ngay || '');
+  const p2 = x => String(x).padStart(2, '0');
+  let best = null;
   for (const re of HAN_RE) {
-    const m = re.exec(text);
-    if (!m) continue;
-    const [, hh = '23', mi, dd, mo, yy] = m;
-    const p2 = x => String(x).padStart(2, '0');
-    const gio = m[1] ? `${p2(hh)}:${p2(mi || '00')}` : '23:59';
-    let y = Number(yy || (dang ? dang[3] : new Date().getFullYear()));
-    const mk = yr => new Date(`${yr}-${p2(mo)}-${p2(dd)}T${gio}:00+07:00`).getTime();
-    let t = mk(y);
-    if (!yy && dang && t < new Date(`${dang[3]}-${p2(dang[2])}-${p2(dang[1])}T00:00:00+07:00`).getTime()) t = mk(y + 1);
-    if (!Number.isNaN(t)) return t;
+    for (const m of text.matchAll(re)) {
+      const [, hh = '23', mi, dd, mo, yy] = m;
+      const gio = m[1] ? `${p2(hh)}:${p2(mi || '00')}` : '23:59';
+      const y = Number(yy || (dang ? dang[3] : new Date().getFullYear()));
+      const mk = yr => new Date(`${yr}-${p2(mo)}-${p2(dd)}T${gio}:00+07:00`).getTime();
+      let t = mk(y);
+      if (!yy && dang && t < new Date(`${dang[3]}-${p2(dang[2])}-${p2(dang[1])}T00:00:00+07:00`).getTime()) t = mk(y + 1);
+      if (!Number.isNaN(t) && (best === null || t > best)) best = t;
+    }
   }
-  return null;
+  return best;
 }
 window.hanBai = hanBai;
 // Chỉ bài có ghi hạn chót mới có nhãn: còn hạn = Đang mở, quá hạn = Đã kết thúc; không có hạn chót = không gắn nhãn.
