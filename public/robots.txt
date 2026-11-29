@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /up/
+
+Sitemap: https://doantruongptnk.dpdns.org/sitemap.xml
