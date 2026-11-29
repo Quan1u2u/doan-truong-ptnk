@@ -92,7 +92,7 @@ const card = n => `
         <a href="${esc(safeUrl(n.link) || '/tin-tuc')}" target="_blank" rel="noopener noreferrer">
           <div class="thumb">${n.anh ? `<img loading="lazy" src="${esc(imgUrl(n.anh))}" alt="">` : '<span class="noimg" aria-hidden="true">Đoàn trường PTNK</span>'}</div>
           <div class="body">
-            <div class="meta"><span class="tag">${esc(n.nhan)}</span><span class="st ${esc(n.trangThai)}">${STATUS[n.trangThai] || ''}</span></div>
+            <div class="meta"><span class="tag">${esc(n.nhan)}</span>${STATUS[n.trangThai] ? `<span class="st ${esc(n.trangThai)}">${STATUS[n.trangThai]}</span>` : ''}</div>
             <h3>${esc(n.tieuDe)}</h3>
             <p>${esc(n.moTa)}</p>
             <div class="foot-row"><small>${esc(n.ngay)}</small><span>${n.link ? 'Xem trên fanpage ↗' : ''}</span></div>

@@ -117,7 +117,7 @@ function viewTin() {
         ${select('nhom', 'Nhóm', n.nhom || 'tb', NHOM)}
         ${field('nhan', 'Nhãn trên thẻ', n.nhan || NHAN[n.nhom || 'tb'], { max: 40 })}
         ${field('ngay', 'Ngày đăng', fromVNDate(n.ngay) || today(), { type: 'date' })}
-        ${select('trangThai', 'Trạng thái', n.trangThai || 'done', { open: 'Đang mở', done: 'Đã kết thúc' })}
+        ${select('trangThai', 'Nhãn trạng thái', n.trangThai || 'none', { none: 'Không gắn nhãn', open: 'Đang mở', done: 'Đã kết thúc' })}
         ${field('han', 'Hạn chót (nếu có)', (n.han || '').slice(0, 16), { type: 'datetime-local', hint: 'Quá hạn bài tự chuyển "Đã kết thúc".' })}
         ${field('link', 'Link bài trên fanpage', n.link, { type: 'url', ph: 'https://www.facebook.com/...', wide: 1 })}
         ${imgField('anh', 'Ảnh bài', n.anh, 'tin')}
@@ -127,7 +127,7 @@ function viewTin() {
   }
   const rows = data.banTin.map((n, i) => `<li class="adm-row">
     <div class="adm-thumb">${n.anh ? `<img src="${esc(G().imgUrl(n.anh))}" alt="" loading="lazy">` : ''}</div>
-    <div class="adm-rtext"><strong>${esc(n.tieuDe)}</strong><small>${esc(n.ngay)} · ${esc(NHOM[n.nhom] || '')}${n.trangThai === 'open' ? ' · Đang mở' : ''}</small></div>
+    <div class="adm-rtext"><strong>${esc(n.tieuDe)}</strong><small>${esc(n.ngay)} · ${esc(NHOM[n.nhom] || '')}${n.trangThai === 'open' ? ' · Đang mở' : n.trangThai === 'done' ? ' · Đã kết thúc' : ''}</small></div>
     <div class="adm-rbtn">
       <button type="button" class="adm-ico" data-act="up" data-i="${i}" aria-label="Đưa lên" ${i ? '' : 'disabled'}>↑</button>
       <button type="button" class="adm-ico" data-act="down" data-i="${i}" aria-label="Đưa xuống" ${i < data.banTin.length - 1 ? '' : 'disabled'}>↓</button>
@@ -355,7 +355,7 @@ root.addEventListener('click', async e => {
   if (act === 'close') { location.href = '/top'; return; }
   if (act === 'logout') { try { await api('/api/dang-xuat', { method: 'POST' }); } catch (x) {} saveToken(null); data = null; render(); return; }
   if (act === 'cancel') { editing = null; render(); return; }
-  if (act === 'new') { editing = { kind: tab === 'clb' ? 'clb' : 'tin', isNew: true, item: tab === 'clb' ? { loc: [] } : { nhom: 'pt', trangThai: 'done' } }; render(); return; }
+  if (act === 'new') { editing = { kind: tab === 'clb' ? 'clb' : 'tin', isNew: true, item: tab === 'clb' ? { loc: [] } : { nhom: 'pt', trangThai: 'none' } }; render(); return; }
   if (act === 'edit') { editing = { kind: tab === 'clb' ? 'clb' : 'tin', i, item: { ...data[listKey][i] } }; render(); return; }
   if (act === 'sp-new') { editing = { kind: 'sp', isNew: true, item: { con: true } }; render(); return; }
   if (act === 'sp-edit') { editing = { kind: 'sp', i, item: { ...data.merch.sanPham[i] } }; render(); return; }
