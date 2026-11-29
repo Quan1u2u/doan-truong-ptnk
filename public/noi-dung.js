@@ -1,6 +1,5 @@
 // Bản dự phòng tự sinh từ máy chủ, không sửa tay. Sửa nội dung tại /#admin.
 window.NOI_DUNG = {
- "nhanTT": 2,
  "lienKet": {
   "webTruong": "https://ptnk.edu.vn/",
   "traCuuDoanVien": "https://ptnk-connect-main.tgb-account.workers.dev/"
